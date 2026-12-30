@@ -118,7 +118,7 @@ form.addEventListener("submit", (e) => {
 
   state.run?.abort();
   const run = new AbortController();
-  state = { ...state, run, selected: null, query: { from: fd.get("from").trim(), to: fd.get("to").trim() } };
+  state = { ...state, run, params: params.toString(), selected: null, query: { from: fd.get("from").trim(), to: fd.get("to").trim() } };
   state.days = Array.from({ length: count }, (_, i) => ({ date: iso(addDays(start, i)), status: "loading" }));
   $("#results").hidden = false;
   $("#day").hidden = true;
@@ -303,16 +303,64 @@ function select(date) {
   state.selected = date;
   renderChart();
   $("#day").hidden = false;
-  $("#day-title").textContent = `Cheapest buses on ${fmtDay(date, { weekday: "long", day: "numeric", month: "long" })}`;
+  $("#day-title").textContent = `Buses on ${fmtDay(date, { weekday: "long", day: "numeric", month: "long" })}, cheapest first`;
   const book = $("#day-book");
   book.hidden = !d.bookingUrl;
   if (d.bookingUrl) book.href = d.bookingUrl;
-  $("#day-list").innerHTML = d.buses.map((b) => `
+  renderBuses(d);
+}
+
+function busRow(d, b) {
+  return `
     <li class="bus">
       <div class="when"><b>${esc(b.dep)}</b> → ${esc(b.arr)}<small>${esc(b.duration || "")}</small></div>
       <div class="what"><b>${esc(b.operator)}</b><small>${esc([b.type, b.rating ? `★ ${b.rating}${b.ratings ? ` (${b.ratings.toLocaleString("en-IN")})` : ""}` : null, b.seats != null ? `${b.seats} seats left` : null].filter(Boolean).join(" · "))}</small></div>
       <div class="fare"><b>${rupees(b.fare)}</b>${b.was ? `<s>${rupees(b.was)}</s>` : ""}</div>
       ${b.bookUrl || d.bookingUrl ? `<a class="book-bus" href="${esc(b.bookUrl || d.bookingUrl)}" target="_blank" rel="noopener"
          aria-label="Book ${esc(b.operator)} leaving ${esc(b.dep)} on AbhiBus">Book</a>` : ""}
-    </li>`).join("");
+    </li>`;
 }
+
+function renderBuses(d) {
+  $("#day-list").innerHTML = d.buses.map((b) => busRow(d, b)).join("");
+  const more = $("#day-more");
+  more.hidden = !d.hasMore;
+  more.disabled = d.loadingMore === true;
+  more.textContent = d.loadingMore === true ? "Loading…" : "Show 10 more buses";
+  const shown = d.buses.length;
+  $("#day-count").textContent = d.moreError ? d.moreError
+    : `Showing ${shown} of ${d.total} bus${d.total === 1 ? "" : "es"}`;
+}
+
+// AbhiBus pages its results: 5 on page 1, then 10 per page.
+$("#day-more").addEventListener("click", async () => {
+  const d = state.days.find((x) => x.date === state.selected);
+  if (!d || d.loadingMore === true) return;
+  const run = state.run;
+  d.loadingMore = true;
+  d.moreError = null;
+  renderBuses(d);
+  const p = new URLSearchParams(state.params);
+  p.set("date", d.date);
+  p.set("page", String((d.page || 1) + 1));
+  try {
+    const res = await fetch("/api/day?" + p);
+    const data = await res.json();
+    if (run !== state.run) return; // a new search started meanwhile
+    if (!res.ok || data.status === "error") throw new Error(data.error || data.message || "Couldn't load more buses.");
+    const known = new Set(d.buses.map((b) => b.busRef));
+    d.buses.push(...(data.buses || []).filter((b) => !known.has(b.busRef)));
+    d.page = (d.page || 1) + 1;
+    d.hasMore = !!data.hasMore;
+    d.loadingMore = false;
+  } catch (err) {
+    d.loadingMore = false;
+    d.moreError = `${err.message} Try again.`;
+  }
+  if (state.selected === d.date) {
+    const first = $("#day-list").children.length;
+    renderBuses(d);
+    // Move keyboard focus to the first new bus so the list can be read on from there.
+    $("#day-list").children[first]?.querySelector("a")?.focus({ preventScroll: false });
+  }
+});

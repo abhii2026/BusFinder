@@ -102,6 +102,8 @@ function readArgs(q) {
   if (!source || !destination) throw new Error("Enter both a from city and a to city.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(jdate)) throw new Error("Date must be YYYY-MM-DD.");
   const args = { source, destination, jdate };
+  const page = Number(q.get("page") || 1);
+  if (Number.isInteger(page) && page > 1 && page <= 200) args.page = page;
   for (const [k, kind] of Object.entries(FILTERS)) {
     const v = q.get(k);
     if (v == null || v === "") continue;

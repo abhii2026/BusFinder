@@ -2,8 +2,9 @@
 
 Find the cheapest day to take a bus between two Indian cities. Pick a route and
 up to 31 days; BusFinder asks AbhiBus for each day's fares and charts the
-cheapest fare per day. Click a day to see its five cheapest buses and a link to
-book on abhibus.com.
+cheapest fare per day. Click a day to see its buses, cheapest first: five at first, then "Show 10 more
+buses" to go through the whole list. Each bus links to its own seat page on
+abhibus.com.
 
 ## Run
 
@@ -18,7 +19,8 @@ Searches can be shared as links: `/?from=Mumbai&to=Goa&start=2027-01-04&end=2027
 
 ## How it works
 
-- `server.js` serves `public/` and `GET /api/day?from&to&date[&filters]`. Each
+- `server.js` serves `public/` and `GET /api/day?from&to&date[&filters][&page]`.
+  AbhiBus pages results: 5 on page 1, then 10 per page. Each
   call is one `search_buses` call (sorted by price) to AbhiBus's public MCP
   server at `https://www.abhibus.com/mcp`. At most 4 calls run at once, and
   results are cached for 10 minutes.

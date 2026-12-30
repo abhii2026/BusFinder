@@ -191,3 +191,13 @@ main { max-width: 72rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 4rem;
   .bus { grid-template-columns: 1fr auto; }
   .bus .book-bus { grid-column: 1 / -1; text-align: center; }
 }
+
+/* ---- Show more buses ---- */
+.more-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+.more {
+  background: var(--surface); color: var(--ink); border: 1px solid var(--ink); border-radius: 6px;
+  padding: .5rem 1.1rem; font-weight: 700; cursor: pointer; min-height: 2.5rem;
+}
+.more:hover { background: var(--ink); color: var(--page); }
+.more:disabled { opacity: .6; cursor: progress; }
+.count { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }

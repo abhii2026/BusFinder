@@ -53,13 +53,18 @@ function parseSearch(text, date) {
   const base = { date };
   const notFound = text.match(/I could not find a city called "([^"]+)"/);
   if (notFound) return { ...base, status: "error", message: `AbhiBus doesn't know a city called "${notFound[1]}".` };
+  if (/^That is all \d+ buses/m.test(text)) {
+    return { ...base, status: "end", hasMore: false, buses: [], message: "No more buses on this day." };
+  }
   if (/^No buses match/m.test(text)) {
     const total = text.match(/(\d[\d,]*) buses run on this route/);
     return { ...base, status: "none", total: total ? num(total[1]) : 0, message: "No buses match these filters." };
   }
 
   const heading = text.match(/^###\s*(.+?)\s*→\s*(.+?)\s*$/m);
-  const summary = text.match(/(\d[\d,]*) buses?\b.*?from \*\*₹([\d,]+)\*\*/);
+  // Page 1: "554 buses (sorted by price) · from **₹314**"; later pages: "554 buses (...) · showing 6 to 15"
+  const totalMatch = text.match(/·\s*(\d[\d,]*) buses?\b/);
+  const summary = text.match(/from \*\*₹([\d,]+)\*\*/);
   const factsAt = text.indexOf("FACTS");
   const facts = factsAt < 0 ? [] : text.slice(factsAt).split("\n").map(parseFact).filter(Boolean);
   const refs = [...text.matchAll(/option (\d+) busRef: (\S+)/g)].reduce((o, r) => ((o[r[1]] = r[2]), o), {});
@@ -85,11 +90,12 @@ function parseSearch(text, date) {
     status: "ok",
     from: heading[1],
     to: heading[2],
-    total: summary ? num(summary[1]) : facts.length,
+    total: totalMatch ? num(totalMatch[1]) : facts.length,
     // The summary's "from ₹X" can ignore some filters (seen with minRating), so the
     // day's cheapest fare is the cheapest bus actually listed, which you can book.
     minFare: Math.min(...facts.map((b) => b.fare)),
-    summaryFrom: summary ? num(summary[2]) : null,
+    summaryFrom: summary ? num(summary[1]) : null,
+    hasMore: /say "more" for the next/.test(text),
     buses: facts,
     bookingUrl: ref ? bookingUrl(ref, date) : null,
   };

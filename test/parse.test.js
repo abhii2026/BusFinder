@@ -31,6 +31,26 @@ test("each bus links to its own seat layout page on AbhiBus", () => {
   }
 });
 
+test("parses a later page of results", () => {
+  const r = parseSearch(fx("page2"), "2027-01-08");
+  assert.equal(r.status, "ok");
+  assert.equal(r.buses.length, 10);
+  assert.equal(r.buses[0].n, 6);
+  assert.ok(r.total > 100, "total comes from the header even without a 'from ₹' summary");
+  assert.equal(r.hasMore, true);
+  assert.ok(r.buses.every((b) => b.bookUrl));
+});
+
+test("page 1 says whether more buses exist", () => {
+  assert.equal(parseSearch(fx("ok"), "2027-01-05").hasMore, true);
+});
+
+test("a page past the end reports the end, not an error", () => {
+  const r = parseSearch(fx("lastpage"), "2027-01-06");
+  assert.equal(r.status, "end");
+  assert.equal(r.hasMore, false);
+});
+
 test("parses government (RTC) results", () => {
   const r = parseSearch(fx("rtc"), "2027-01-05");
   assert.equal(r.status, "ok");
