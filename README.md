@@ -39,8 +39,8 @@ Searches can be shared as links: `/?from=Mumbai&to=Goa&start=2027-01-04&end=2027
 - AbhiBus may quietly swap a city it doesn't list for a nearby one (for example
   "Navi Mumbai" becomes Mumbai). The headline says which route was searched when
   that happens.
-- Each bus has a Book link. AbhiBus offers no public link to one specific bus,
-  only to a route and date, so Book opens that day's buses on abhibus.com and
-  you pick the bus by operator and departure time. Booking one exact bus needs
-  the MCP `create_booking` tool, which holds real seats and needs passenger
-  details, so BusFinder doesn't use it.
+- Each bus has a Book link to its own seat layout page on AbhiBus,
+  `https://www.abhibus.com/seat-layout-web/?serviceKey=<serviceId>`. This is
+  the link AbhiBus's "share this bus" button builds; the service id is the last
+  part of the MCP `busRef` and is specific to that bus and date. "See all buses
+  on AbhiBus" opens the whole day's results.

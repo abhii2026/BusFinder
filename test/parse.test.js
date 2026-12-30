@@ -23,6 +23,14 @@ test("parses a normal price-sorted search", () => {
   for (let i = 1; i < r.buses.length; i++) assert.ok(r.buses[i].fare >= r.buses[i - 1].fare, "sorted by price");
 });
 
+test("each bus links to its own seat layout page on AbhiBus", () => {
+  const r = parseSearch(fx("ok"), "2027-01-05");
+  for (const b of r.buses) {
+    const serviceId = b.busRef.split("/").pop();
+    assert.equal(b.bookUrl, `https://www.abhibus.com/seat-layout-web/?serviceKey=${serviceId}`);
+  }
+});
+
 test("parses government (RTC) results", () => {
   const r = parseSearch(fx("rtc"), "2027-01-05");
   assert.equal(r.status, "ok");

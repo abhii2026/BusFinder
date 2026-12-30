@@ -312,7 +312,7 @@ function select(date) {
       <div class="when"><b>${esc(b.dep)}</b> → ${esc(b.arr)}<small>${esc(b.duration || "")}</small></div>
       <div class="what"><b>${esc(b.operator)}</b><small>${esc([b.type, b.rating ? `★ ${b.rating}${b.ratings ? ` (${b.ratings.toLocaleString("en-IN")})` : ""}` : null, b.seats != null ? `${b.seats} seats left` : null].filter(Boolean).join(" · "))}</small></div>
       <div class="fare"><b>${rupees(b.fare)}</b>${b.was ? `<s>${rupees(b.was)}</s>` : ""}</div>
-      ${d.bookingUrl ? `<a class="book-bus" href="${esc(d.bookingUrl)}" target="_blank" rel="noopener"
+      ${b.bookUrl || d.bookingUrl ? `<a class="book-bus" href="${esc(b.bookUrl || d.bookingUrl)}" target="_blank" rel="noopener"
          aria-label="Book ${esc(b.operator)} leaving ${esc(b.dep)} on AbhiBus">Book</a>` : ""}
     </li>`).join("");
 }

@@ -12,6 +12,15 @@ function bookingUrl(ref, date) {
   return `https://www.abhibus.com/bus_search/${seg(from)}/${fromId}/${seg(to)}/${toId}/${d}-${m}-${y}/O`;
 }
 
+// One bus's seat layout page: the link AbhiBus's own "share this bus" button
+// builds. The serviceKey is the service id at the end of the busRef, which is
+// specific to that bus on that date.
+function seatLayoutUrl(ref) {
+  const serviceId = ref.split("/").pop();
+  if (!/^\d+$/.test(serviceId)) return null;
+  return `https://www.abhibus.com/seat-layout-web/?serviceKey=${serviceId}`;
+}
+
 function parseFact(line) {
   // "1. Ziel Mobility, AC Seater (2 + 2) | 9:45 PM to 5:20 AM (7h 35m) | Rs 314 (was Rs 349) | 33 seats left | rating 4.3 from 252 | Electric, 1 Yr Old Bus"
   const m = line.match(/^(\d+)\.\s+(.*)$/);
@@ -68,6 +77,7 @@ function parseSearch(text, date) {
 
   for (const b of facts) {
     b.busRef = refs[b.n] || null;
+    b.bookUrl = b.busRef ? seatLayoutUrl(b.busRef) : null;
   }
   const ref = facts.find((b) => b.busRef)?.busRef;
   return {
