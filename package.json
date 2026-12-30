@@ -1,0 +1,11 @@
+{
+  "name": "busfinder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Compare the cheapest AbhiBus fares across a range of dates",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=18" }
+}

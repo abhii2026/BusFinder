@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BusFinder: cheapest day to travel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <form id="search" autocomplete="off">
+    <header class="board">
+      <div class="board-inner">
+        <div class="stop">
+          <label class="stop-label" for="from">From</label>
+          <input id="from" name="from" required value="Hyderabad" spellcheck="false"
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="from-list">
+          <ul id="from-list" class="suggest" role="listbox" aria-label="From city suggestions" hidden></ul>
+        </div>
+        <button type="button" id="swap" class="swap" aria-label="Swap from and to">⇄</button>
+        <div class="stop">
+          <label class="stop-label" for="to">To</label>
+          <input id="to" name="to" required value="Vijayawada" spellcheck="false"
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="to-list">
+          <ul id="to-list" class="suggest" role="listbox" aria-label="To city suggestions" hidden></ul>
+        </div>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Dates and filters">
+      <label class="field">
+        <span>First day</span>
+        <input type="date" id="start" name="start" required>
+      </label>
+      <label class="field">
+        <span>Last day</span>
+        <input type="date" id="end" name="end" required>
+      </label>
+      <label class="field">
+        <span>Bus</span>
+        <select name="ac">
+          <option value="">AC or non-AC</option>
+          <option value="true">AC only</option>
+          <option value="false">Non-AC only</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Berth</span>
+        <select name="seatType">
+          <option value="">Sleeper or seater</option>
+          <option value="sleeper">Sleeper</option>
+          <option value="seater">Seater</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Operator</span>
+        <select name="operatorType">
+          <option value="">Any operator</option>
+          <option value="government">Government (RTC)</option>
+          <option value="private">Private</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Rating</span>
+        <select name="minRating">
+          <option value="">Any rating</option>
+          <option value="3">★ 3 and up</option>
+          <option value="3.5">★ 3.5 and up</option>
+          <option value="4">★ 4 and up</option>
+          <option value="4.5">★ 4.5 and up</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Leave after</span>
+        <input type="time" name="departureAfter">
+      </label>
+      <label class="field">
+        <span>Leave before</span>
+        <input type="time" name="departureBefore">
+      </label>
+      <button type="submit" class="go">Compare fares</button>
+    </section>
+  </form>
+
+  <main>
+    <p id="status" class="status" role="status" aria-live="polite">Pick a route and up to 31 days, then compare fares.</p>
+
+    <section id="results" class="results" hidden>
+      <div class="results-head">
+        <h2 id="headline" class="headline"></h2>
+        <div class="view-toggle" role="group" aria-label="View">
+          <button type="button" data-view="chart" aria-pressed="true">Chart</button>
+          <button type="button" data-view="table" aria-pressed="false">Table</button>
+        </div>
+      </div>
+
+      <div id="chart" class="chart">
+        <div class="plot" id="plot">
+          <div class="grid" id="grid" aria-hidden="true"></div>
+          <div class="cols" id="cols"></div>
+        </div>
+        <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+      </div>
+
+      <table id="table" class="table" hidden>
+        <thead><tr><th scope="col">Date</th><th scope="col">Cheapest fare</th><th scope="col">Buses</th><th scope="col">Cheapest operator</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="day" class="day" hidden aria-live="polite">
+      <div class="day-head">
+        <h3 id="day-title"></h3>
+        <a id="day-book" class="all-buses" target="_blank" rel="noopener">See all buses on AbhiBus</a>
+      </div>
+      <ol id="day-list" class="buses"></ol>
+      <p class="fineprint">Fares come live from AbhiBus and can change before you book. Book opens this day's buses on abhibus.com, where you pick the bus by operator and departure time, choose seats and pay.</p>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
